@@ -20,24 +20,37 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    # Pull Requestの数を抑えるため、メジャー版を除く更新、メジャー版の更新およびセキュリティ更新を、それぞれ1つのPRにまとめる。
+    # Dependabotは、0.Y.ZのクレートのYの更新をメジャー版の更新として扱う。
+    # 0.Y.Zのクレートは多く、メジャー版の更新をクレートごとのPRにすると、PRの数が増える。
+    # したがって、メジャー版の更新も1つのPRにまとめる。
     groups:
       cargo-minor-and-patch:
+        applies-to: version-updates
         patterns:
           - "*"
         update-types:
           - "minor"
           - "patch"
+      cargo-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "major"
       # セキュリティ更新を1つのPRにまとめる
       cargo-security:
         applies-to: security-updates
         patterns:
           - "*"
 
+  # GitHub ActionsとGitのフックは、本番環境に配置されず、更新をCIの実行そのもので検査する。
+  # したがって、月1回確認し、メジャー版の更新も含めて1つのPRにまとめる。
+  # セキュリティ更新は、確認の頻度によらず、脆弱性が報告された時点で作成される。
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "00:00"
       timezone: "Asia/Tokyo"
     cooldown:
@@ -47,6 +60,7 @@ updates:
       include: "scope"
     groups:
       github-actions:
+        applies-to: version-updates
         patterns:
           - "*"
       # セキュリティ更新を1つのPRにまとめる
@@ -70,11 +84,11 @@ updates:
       include: "scope"
 
   # .pre-commit-config.yamlのフックの版を更新する。
+  # 確認の頻度とまとめ方は、github-actionsと同じ理由で、github-actionsと同じとする。
   - package-ecosystem: "pre-commit"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "00:00"
       timezone: "Asia/Tokyo"
     cooldown:
@@ -82,3 +96,13 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    groups:
+      pre-commit:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      # セキュリティ更新を1つのPRにまとめる
+      pre-commit-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
