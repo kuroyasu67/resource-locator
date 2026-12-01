@@ -137,18 +137,24 @@ Rust 1.85以降（`Cargo.toml`の`rust-version`）
 | `rust-toolchain` | `rust-toolchain.toml`のRustの版。`Cargo.toml`の`rust-version`（MSRV）は更新しない |
 | `pre-commit` | `.pre-commit-config.yaml`のGitのフックの版 |
 
-Dependabotは、日本時間の毎週月曜日0時に新しいバージョンを確認し、更新があればPRを作成します。
-脆弱性のある依存が見つかった場合は、週次の確認を待たずにセキュリティ更新のPRを作成します。
+Dependabotは、`cargo`と`rust-toolchain`では日本時間の毎週月曜日0時に、`github-actions`と`pre-commit`では日本時間の毎月1日0時に新しいバージョンを確認し、更新があればPRを作成します。
+`github-actions`と`pre-commit`は、本番環境に配置されず、更新をCIの実行そのもので検査するため、月1回の確認としています。
+脆弱性のある依存が見つかった場合は、定期の確認を待たずにセキュリティ更新のPRを作成します。
 公開の直後に取り下げられた版や、乗っ取られて公開された版を取り込まないよう、バージョン更新では、公開から7日を経過した版のみを取り込みます（セキュリティ更新には適用されません）。
 
 PRは次の単位でまとめて作成されます。
 
 | 種類 | PRの単位 |
 | --- | --- |
-| クレートのminor・patch更新 | 1つのPRにまとめる |
-| クレートのmajor更新(0.x系では`0.28`から`0.29`のような更新を含む) | クレートごとに1つのPR |
-| Actionの更新 | 1つのPRにまとめる |
-| セキュリティ更新 | `cargo`と`github-actions`のそれぞれで1つのPRにまとめる |
+| クレートのminorおよびpatch更新 | 1つのPRにまとめる |
+| クレートのmajor更新(0.x系では`0.28`から`0.29`のような更新を含む) | 1つのPRにまとめる |
+| Actionの更新(major更新を含む) | 1つのPRにまとめる |
+| Gitのフックの更新(major更新を含む) | 1つのPRにまとめる |
+| セキュリティ更新 | `cargo`、`github-actions`および`pre-commit`のそれぞれで1つのPRにまとめる |
+
+Dependabotは、0.x系のクレートの`0.28`から`0.29`のような更新をmajor更新として扱います。
+0.x系のクレートは多いため、major更新をクレートごとのPRにすると、PRの数が増えます。
+したがって、major更新も1つのPRにまとめています。
 
 セキュリティ更新のPRを作成するには、リポジトリのSettings → Advanced Securityで次の設定を有効にする必要があります。
 
@@ -167,12 +173,12 @@ Dependabotが作成したPRには、次の手順で対応します。
 5. マージ後、ローカルの`main`を最新にします。
 
 CIが失敗した場合や、互換性のない変更に合わせてコードの修正が必要な場合は、PRのブランチで修正してからマージします。
-修正せずに見送る場合は、PRにコメントで次のコマンドを書くと、Dependabotがその更新を作成しなくなります。
+まとめたPRで一部の依存の更新をすぐに取り込めない場合は、その依存の更新を`.github/dependabot.yml`の`ignore`に加え、理由をコメントに記述します。
+Dependabotは、設定の変更を検出すると、その依存を除いてPRを作り直します。
+作り直されない場合は、PRに`@dependabot recreate`とコメントします。
+取り込める状態になったら、`ignore`から除きます。
 
-| コマンド | 効果 |
-| --- | --- |
-| `@dependabot ignore this major version` | このmajorバージョンへの更新を無視する |
-| `@dependabot ignore this minor version` | このminorバージョンへの更新を無視する |
-| `@dependabot ignore this dependency` | この依存の更新をすべて無視する |
+`@dependabot ignore`のコメントでも更新を除外できますが、除外の条件と理由が`.github/dependabot.yml`に残りません。
+したがって、`@dependabot ignore`のコメントは使いません。
 
 PRがコンフリクトした場合は、`@dependabot rebase`とコメントするとDependabotがリベースします。
