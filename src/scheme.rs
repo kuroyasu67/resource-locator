@@ -10,13 +10,13 @@ pub(crate) const SEPARATOR: &str = "://";
 /// ローカルファイルのスキーム
 pub(crate) const LOCAL_SCHEME: &str = "local";
 
-/// 前後の空白を除いたロケーション
+/// スキームとそれ以降に分解したロケーション
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Parts<'a> {
     /// 前後の空白を除いたロケーション全体
     pub location: &'a str,
 
-    /// スキーム(`://`を含まない)
+    /// スキーム（`://`を含まない）
     pub scheme: &'a str,
 
     /// `://`より後ろの文字列

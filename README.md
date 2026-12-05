@@ -16,32 +16,32 @@
 resource-locator = { git = "https://github.com/kuroyasu67/resource-locator" }
 ```
 
-文字列を`parse`すると、場所の種類に応じた値(`FileLocation`または`SecretLocation`)が得られます。
+文字列を`parse`すると、場所の種類に応じた値（`FileLocation`または`SecretLocation`）が得られます。
 
 コード例はAPIドキュメントにあります。`cargo doc --open`で確認できます。
 
 ## 受け付ける形式
 
-### ファイル(`FileLocation`)
+### ファイル（`FileLocation`）
 
 | 形式 | 意味 |
 | --- | --- |
 | `gs://<bucket>/<object-path>` | Cloud Storageのオブジェクト |
-| `local://<path>` | ローカルファイル(`local:///etc/app.toml`は絶対パス、`local://./app.toml`は相対パス) |
+| `local://<path>` | ローカルファイル（`local:///etc/app.toml`は絶対パス、`local://./app.toml`は相対パス） |
 
 Cloud Storageのバケット名は全プロジェクトで一意なので、プロジェクトは指定しません。
 
-### シークレット(`SecretLocation`)
+### シークレット（`SecretLocation`）
 
 | 形式 | 意味 |
 | --- | --- |
 | `none://` | シークレットなし |
 | `env://<name>` | 環境変数 |
-| `local://<path>` | ローカルファイル(パスの書き方は`FileLocation`と同じ) |
-| `sm://<secret>` | Secret Manager(プロジェクトなし、バージョンは`latest`) |
-| `sm://<secret>/<version>` | Secret Manager(プロジェクトなし) |
-| `sm://<project>/<secret>/<version>` | Secret Manager(プロジェクトあり) |
-| `sm://projects/<project>/secrets/<secret>` | Secret Managerのリソース名(バージョンは`latest`) |
+| `local://<path>` | ローカルファイル（パスの書き方は`FileLocation`と同じ） |
+| `sm://<secret>` | Secret Manager（プロジェクトなし、バージョンは`latest`） |
+| `sm://<secret>/<version>` | Secret Manager（プロジェクトなし） |
+| `sm://<project>/<secret>/<version>` | Secret Manager（プロジェクトあり） |
+| `sm://projects/<project>/secrets/<secret>` | Secret Managerのリソース名（バージョンは`latest`） |
 | `sm://projects/<project>/secrets/<secret>/versions/<version>` | Secret Managerのリソース名 |
 
 - `sm://`の形式は、`/`で区切った部分の数で判別します。部分が2つの場合はバージョンの指定とみなすため、プロジェクトを指定してバージョンを省略するときは`sm://<project>/<secret>/latest`と書きます。
@@ -50,8 +50,8 @@ Cloud Storageのバケット名は全プロジェクトで一意なので、プ�
 
 ### 共通の規則
 
-- 入力の前後と、`/`で区切った各部分の前後の空白は取り除きます。
-- スキームは大文字と小文字を区別します(`GS://`は受け付けません)。
+- 入力の前後の空白を取り除きます。また、バケット名、オブジェクトパス、ローカルファイルのパス、環境変数名および`sm://`の後ろを`/`で区切った各部分についても、前後の空白を取り除きます。
+- スキームは大文字と小文字を区別します（`GS://`は受け付けません）。
 
 ## 検証
 
@@ -59,15 +59,15 @@ Cloud Storageのバケット名は全プロジェクトで一意なので、プ�
 
 | 対象 | 規則 |
 | --- | --- |
-| バケット名 | 英小文字・数字・`-`・`_`・`.`、先頭と末尾は英小文字か数字、3〜63文字(`.`を含む場合は全体で222文字以内) |
-| プロジェクトID | 英小文字・数字・`-`、先頭は英小文字、末尾は`-`以外、6〜30文字(数字のみの場合はプロジェクト番号とみなす) |
-| シークレット名 | 英数字・`-`・`_`、255文字以内 |
-| バージョン | 英数字・`-`・`_`(番号、`latest`、エイリアス) |
+| バケット名 | 英小文字、数字、`-`、`_`および`.`のみ。先頭と末尾は英小文字か数字。3〜63文字（`.`を含む場合は全体で222文字以内、`.`で区切った各部分は63文字以内） |
+| プロジェクトID | 英小文字、数字および`-`のみ。先頭は英小文字、末尾は`-`以外。6〜30文字（数字のみの場合はプロジェクト番号とみなす） |
+| シークレット名 | 英数字、`-`および`_`のみ。255文字以内 |
+| バージョン | 英数字、`-`および`_`のみ（番号、`latest`またはエイリアス） |
 | 環境変数名 | `[A-Za-z_][A-Za-z0-9_]*` |
 
 ## エラー
 
-解析に失敗すると`resource_locator::Error`を返します。原因ごとにバリアントが分かれており、どのバリアントも入力全体を`location`に保持します。
+解析に失敗すると`resource_locator::Error`を返します。原因ごとにバリアントが分かれており、`Empty`を除くどのバリアントも、前後の空白を除いた入力全体を`location`に保持します。
 バリアントは次のとおりです。
 
 | バリアント | 原因 |
@@ -83,9 +83,9 @@ Cloud Storageのバケット名は全プロジェクトで一意なので、プ�
 | `MissingEnvVarName` / `InvalidEnvVarName` | 環境変数名が空 / 規則に違反 |
 | `MissingBucket` / `InvalidBucketName` | バケット名が空 / 規則に違反 |
 | `MissingObjectPath` | オブジェクトパスが空 |
-| `MissingLocalPath` | ローカルパスが空(`FileLocation`、`SecretLocation`共通) |
+| `MissingLocalPath` | ローカルパスが空（`FileLocation`、`SecretLocation`共通） |
 
-`Error`には`#[non_exhaustive]`が付いているため、`match`するときはワイルドカード(`_`)の腕が必要です。
+`Error`には`#[non_exhaustive]`が付いているため、`match`するときはワイルドカード（`_`）の腕が必要です。
 
 ## 文字列への変換
 
@@ -121,7 +121,7 @@ Rust 1.85以降（`Cargo.toml`の`rust-version`）
 
 ## 開発
 
-ブランチとリリース、Rustの版、リンター、Gitのフック、テスト、CI、依存関係の自動更新およびクレートの版の指定の方針は、[開発ツール](docs/development-tools.md)に記述しています。
+ブランチとリリース、Rustの版、リンター、Gitフック、テスト、CI、依存関係の自動更新およびクレートの版の指定の方針は、[開発ツール](docs/development-tools.md)に記述しています。
 
 ## 依存関係の更新
 
@@ -135,7 +135,7 @@ Rust 1.85以降（`Cargo.toml`の`rust-version`）
 | `cargo` | `Cargo.toml`と`Cargo.lock`の依存クレート。間接的な依存も更新する |
 | `github-actions` | `.github/workflows/`で使うAction |
 | `rust-toolchain` | `rust-toolchain.toml`のRustの版。`Cargo.toml`の`rust-version`（MSRV）は更新しない |
-| `pre-commit` | `.pre-commit-config.yaml`のGitのフックの版 |
+| `pre-commit` | `.pre-commit-config.yaml`のGitフックの版 |
 
 Dependabotは、`cargo`と`rust-toolchain`では日本時間の毎週月曜日0時に、`github-actions`と`pre-commit`では日本時間の毎月1日0時に新しいバージョンを確認し、更新があればPRを作成します。
 `github-actions`と`pre-commit`は、本番環境に配置されず、更新をCIの実行そのもので検査するため、月1回の確認としています。
@@ -147,9 +147,9 @@ PRは次の単位でまとめて作成されます。
 | 種類 | PRの単位 |
 | --- | --- |
 | クレートのminorおよびpatch更新 | 1つのPRにまとめる |
-| クレートのmajor更新(0.x系では`0.28`から`0.29`のような更新を含む) | 1つのPRにまとめる |
-| Actionの更新(major更新を含む) | 1つのPRにまとめる |
-| Gitのフックの更新(major更新を含む) | 1つのPRにまとめる |
+| クレートのmajor更新（0.x系では`0.28`から`0.29`のような更新を含む） | 1つのPRにまとめる |
+| Actionの更新（major更新を含む） | 1つのPRにまとめる |
+| Gitフックの更新（major更新を含む） | 1つのPRにまとめる |
 | セキュリティ更新 | `cargo`、`github-actions`および`pre-commit`のそれぞれで1つのPRにまとめる |
 
 Dependabotは、0.x系のクレートの`0.28`から`0.29`のような更新をmajor更新として扱います。
@@ -167,7 +167,7 @@ Dependabotは、0.x系のクレートの`0.28`から`0.29`のような更新をm
 Dependabotが作成したPRには、次の手順で対応します。
 
 1. CIのジョブがすべて成功していることを確認します。
-2. PRの説明にあるリリースノートや変更履歴で、互換性のない変更(Breaking、Changedなど)がないかを確認します。
+2. PRの説明にあるリリースノートや変更履歴で、互換性のない変更（Breaking、Changedなど）がないかを確認します。
 3. 互換性のない変更がある場合は、このリポジトリで使っている機能に影響するかを確認します。`dev-dependencies`のクレートは、このクレートの利用者には影響しません。
 4. 問題がなければマージします。
 5. マージ後、ローカルの`main`を最新にします。

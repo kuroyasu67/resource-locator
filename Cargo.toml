@@ -3,7 +3,7 @@ name    = "resource-locator"
 version = "0.1.0"
 edition = "2024"
 # 利用者がビルドできる最小のRustの版（MSRV）。エディション2024を使える最も古い版である。
-# 開発とCIで使う版は、rust-toolchain.tomlで固定する。CIのmsrvジョブが、この版でライブラリーをビルドできることを確認する。
+# 開発とCIで使う版は、rust-toolchain.tomlで固定する。CIのmsrvジョブが、この版でライブラリをビルドできることを確認する。
 rust-version = "1.85"
 description  = "Parse and validate resource location strings such as gs://, local://, sm:// and env://"
 readme       = "README.md"
