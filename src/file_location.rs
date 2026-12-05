@@ -10,7 +10,7 @@ use crate::scheme::{self, LOCAL_SCHEME, Parts};
 /// Cloud Storageのスキーム
 const CLOUD_STORAGE_SCHEME: &str = "gs";
 
-/// [`FileLocation`]が受け付けるスキームの一覧(エラーメッセージ用)
+/// [`FileLocation`]が受け付けるスキームの一覧（エラーメッセージ用）
 const EXPECTED_SCHEMES: &str = "`gs://`, `local://`";
 
 /// ドットを含まないバケット名の最大長
@@ -32,10 +32,11 @@ const MIN_BUCKET_NAME_LEN: usize = 3;
 /// ```
 /// use resource_locator::FileLocation;
 ///
-/// let location: FileLocation = "gs://my-bucket/dir/config.toml".parse().unwrap();
+/// let location: FileLocation = "gs://my-bucket/dir/config.toml".parse()?;
 /// let FileLocation::CloudStorage(item) = &location else { unreachable!() };
 /// assert_eq!(item.bucket(), "my-bucket");
 /// assert_eq!(item.path(), "dir/config.toml");
+/// # Ok::<(), resource_locator::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum FileLocation {
@@ -177,7 +178,7 @@ impl fmt::Display for CloudStorageItem {
 ///
 /// - 英小文字、数字、`-`、`_`、`.`のみ
 /// - 先頭と末尾は英小文字または数字
-/// - 3〜63文字(`.`を含む場合は全体で222文字以内、`.`で区切った各部分は63文字以内)
+/// - 3〜63文字（`.`を含む場合は全体で222文字以内、`.`で区切った各部分は63文字以内）
 fn validate_bucket_name(bucket: &str) -> std::result::Result<(), &'static str> {
     let is_valid_byte =
         |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_' | b'.');

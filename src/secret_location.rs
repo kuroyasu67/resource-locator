@@ -16,13 +16,13 @@ const SECRET_MANAGER_SCHEME: &str = "sm";
 /// 環境変数のスキーム
 const ENV_SCHEME: &str = "env";
 
-/// [`SecretLocation`]が受け付けるスキームの一覧(エラーメッセージ用)
+/// [`SecretLocation`]が受け付けるスキームの一覧（エラーメッセージ用）
 const EXPECTED_SCHEMES: &str = "`none://`, `sm://`, `env://`, `local://`";
 
 /// バージョンを省略したときに使用するバージョン
 pub const LATEST_VERSION: &str = "latest";
 
-/// シークレット名の最大長(Secret Managerの制約)
+/// シークレット名の最大長（Secret Managerの制約）
 const MAX_SECRET_NAME_LEN: usize = 255;
 
 /// プロジェクトIDの最小長
@@ -42,7 +42,7 @@ const SECRET_PATH_FORMATS: &str = "expected `<secret>`, `<secret>/<version>`, \
 /// - `none://`: シークレットがない
 /// - `env://<variable-name>`: 環境変数
 /// - `local://<path>`: ローカルファイル
-/// - Secret Managerのシークレット(`<version>`を省略した場合は`latest`)
+/// - Secret Managerのシークレット（`<version>`を省略した場合は`latest`）
 ///   - `sm://<secret>`
 ///   - `sm://<secret>/<version>`
 ///   - `sm://<project>/<secret>/<version>`
@@ -57,16 +57,17 @@ const SECRET_PATH_FORMATS: &str = "expected `<secret>`, `<secret>/<version>`, \
 /// ```
 /// use resource_locator::SecretLocation;
 ///
-/// let location: SecretLocation = "sm://my-project/db-password/3".parse().unwrap();
+/// let location: SecretLocation = "sm://my-project/db-password/3".parse()?;
 /// let SecretLocation::SecretManager(item) = &location else { unreachable!() };
 /// assert_eq!(item.project(), Some("my-project"));
 /// assert_eq!(item.secret(), "db-password");
 /// assert_eq!(item.version(), "3");
 ///
-/// let location: SecretLocation = "sm://db-password".parse().unwrap();
+/// let location: SecretLocation = "sm://db-password".parse()?;
 /// let SecretLocation::SecretManager(item) = &location else { unreachable!() };
 /// assert_eq!(item.project(), None);
 /// assert_eq!(item.version(), "latest");
+/// # Ok::<(), resource_locator::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum SecretLocation {
@@ -140,10 +141,10 @@ impl<'de> serde::Deserialize<'de> for SecretLocation {
 
 /// Secret Managerのアイテム
 ///
-/// プロジェクト、シークレット名、バージョンは検証済みで、空になることはない。
+/// プロジェクト、シークレット名およびバージョンは検証済みで、空になることはない。
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SecretManagerItem {
-    /// プロジェクトIDまたはプロジェクト番号(省略された場合は`None`)
+    /// プロジェクトIDまたはプロジェクト番号（省略された場合は`None`）
     project: Option<String>,
 
     /// シークレット名
@@ -260,7 +261,7 @@ impl fmt::Display for SecretManagerItem {
 
 /// 環境変数名
 ///
-/// POSIXの環境変数名の規則(`[A-Za-z_][A-Za-z0-9_]*`)に従うことが保証されている。
+/// POSIXの環境変数名の規則（`[A-Za-z_][A-Za-z0-9_]*`）に従うことが保証されている。
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct EnvVarName(String);
 
@@ -287,7 +288,7 @@ impl EnvVarName {
     }
 }
 
-/// 環境変数名がPOSIXの規則(`[A-Za-z_][A-Za-z0-9_]*`)に従うか検証する。
+/// 環境変数名がPOSIXの規則（`[A-Za-z_][A-Za-z0-9_]*`）に従うか検証する。
 fn validate_env_var_name(name: &str) -> std::result::Result<(), &'static str> {
     if !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
         return Err("must contain only ASCII letters, digits and `_`");
@@ -310,7 +311,7 @@ impl fmt::Display for EnvVarName {
     }
 }
 
-/// シークレット名がSecret Managerの命名規則(英数字、`-`、`_`のみ、255文字以内)に従うか検証する。
+/// シークレット名がSecret Managerの命名規則（英数字、`-`、`_`のみ、255文字以内）に従うか検証する。
 fn validate_secret_name(name: &str) -> std::result::Result<(), &'static str> {
     if name.len() > MAX_SECRET_NAME_LEN {
         return Err("must be at most 255 characters");

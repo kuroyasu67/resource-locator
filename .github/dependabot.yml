@@ -44,7 +44,7 @@ updates:
         patterns:
           - "*"
 
-  # GitHub ActionsとGitのフックは、本番環境に配置されず、更新をCIの実行そのもので検査する。
+  # GitHub ActionsとGitフックは、本番環境に配置されず、更新をCIの実行そのもので検査する。
   # したがって、月1回確認し、メジャー版の更新も含めて1つのPRにまとめる。
   # セキュリティ更新は、確認の頻度によらず、脆弱性が報告された時点で作成される。
   - package-ecosystem: "github-actions"

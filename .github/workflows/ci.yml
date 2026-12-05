@@ -1,4 +1,4 @@
-# Gitのフックと同じ検査、最小のRustの版でのビルドの検査および依存クレートの検査を実行する。
+# Gitフックと同じ検査、最小のRustの版でのビルドの検査および依存クレートの検査を実行する。
 # フックは手元で省略できるため、CIを最終の関門とする。
 # 方針は、docs/development-tools.mdの「CI」に記述する。
 name: CI
@@ -154,7 +154,7 @@ jobs:
       - run: cargo test --workspace --doc --locked
 
   # 他のジョブは--all-featuresでビルドするため、一部のフィーチャーのみを有効にした場合のビルドの失敗を見逃す。
-  # したがって、featuresジョブは、フィーチャーのすべての組み合わせ（既定のフィーチャーを無効にした場合を含む）で、ライブラリーをビルドできることを確認する。
+  # したがって、featuresジョブは、フィーチャーのすべての組み合わせ（既定のフィーチャーを無効にした場合を含む）で、ライブラリをビルドできることを確認する。
   features:
     name: Features
     needs: changes
@@ -196,7 +196,7 @@ jobs:
           echo "MSRV=${msrv}" >> "${GITHUB_ENV}"
       # msrvジョブは、他のジョブと異なるツールチェーンを使うため、cacheジョブで作ったキャッシュを使えず、msrvジョブのためのキャッシュも作られない。
       # したがって、msrvジョブでは、Swatinem/rust-cacheを使わない。
-      # ライブラリーの利用者は、rust-versionの版でビルドする。テストとサンプルの依存は利用者に影響しないため、ライブラリーのみを検査する。
+      # ライブラリの利用者は、rust-versionの版でビルドする。テストとサンプルの依存は利用者に影響しないため、ライブラリのみを検査する。
       - run: cargo "+${MSRV}" check --workspace --lib --all-features --locked
       # serdeのフィーチャーを有効にしない、既定のフィーチャーでも、ビルドできることを確認する。
       - run: cargo "+${MSRV}" check --workspace --lib --locked

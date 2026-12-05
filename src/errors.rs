@@ -2,12 +2,14 @@
 
 /// エラー型
 ///
-/// どのバリアントも、原因を特定できるように解析対象の文字列全体を`location`に保持する。
+/// [`Error::Empty`]を除くどのバリアントも、原因を特定できるように、前後の空白を除いた解析対象の文字列全体を`location`に保持する。
 ///
 /// ```
 /// use resource_locator::{Error, SecretLocation};
 ///
-/// let err = "env://1API_KEY".parse::<SecretLocation>().unwrap_err();
+/// let Err(err) = "env://1API_KEY".parse::<SecretLocation>() else {
+///     unreachable!()
+/// };
 /// assert!(matches!(
 ///     err,
 ///     Error::InvalidEnvVarName { reason: "must not start with a digit", .. }
@@ -42,7 +44,7 @@ pub enum Error {
         expected: &'static str,
     },
 
-    /// 後ろに何も続かないはずのスキーム(`none://`)の後ろに文字列がある
+    /// 後ろに何も続かないはずのスキーム（`none://`）の後ろに文字列がある
     #[error("`{scheme}://` must not be followed by anything, but got `{location}`")]
     UnexpectedContent {
         /// 解析対象の文字列
