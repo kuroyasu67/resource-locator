@@ -20,7 +20,7 @@ serde = ["dep:serde"]
 
 [dependencies]
 # serdeのフィーチャーを有効にした場合のみ使う。Deserializeは手で実装するため、deriveは有効にしない。
-serde     = { version = "1", optional = true }
+serde     = { version = "1.0.230", optional = true }
 thiserror = "2"
 
 [dev-dependencies]
