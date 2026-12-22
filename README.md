@@ -18,8 +18,6 @@ resource-locator = { git = "https://github.com/kuroyasu67/resource-locator" }
 
 文字列を`parse`すると、場所の種類に応じた値（`FileLocation`または`SecretLocation`）が得られます。
 
-コード例はAPIドキュメントにあります。`cargo doc --open`で確認できます。
-
 ## 受け付ける形式
 
 ### ファイル（`FileLocation`）
@@ -44,13 +42,41 @@ Cloud Storageのバケット名は全プロジェクトで一意なので、プ�
 | `sm://projects/<project>/secrets/<secret>` | Secret Managerのリソース名（バージョンは`latest`） |
 | `sm://projects/<project>/secrets/<secret>/versions/<version>` | Secret Managerのリソース名 |
 
-- `sm://`の形式は、`/`で区切った部分の数で判別します。部分が2つの場合はバージョンの指定とみなすため、プロジェクトを指定してバージョンを省略するときは`sm://<project>/<secret>/latest`と書きます。
-- プロジェクトを省略した場合、どのプロジェクトのシークレットを読むかは利用側が決めます。
+- `sm://`より後ろの文字列を`/`で区切り、区切った部分の数で、シークレットを格納しているプロジェクトとバージョンを判別します。
+  - 部分が1つ（`sm://<secret>`）: プロジェクトを指定しません。バージョンは`latest`です。
+  - 部分が2つ（`sm://<secret>/<version>`）: プロジェクトを指定しません。2つ目の部分をバージョンとみなします。
+  - 部分が3つ（`sm://<project>/<secret>/<version>`）: 1つ目の部分をプロジェクトとみなします。
+  - 部分が4つまたは6つ（`sm://projects/<project>/...`）: リソース名とみなし、`<project>`をプロジェクトとみなします。
+- 部分が2つの場合は2つ目の部分をバージョンとみなすため、`sm://<project>/<secret>`と書くと、`<project>`がシークレット名として扱われます。
+  プロジェクトを指定してバージョンを省略するときは、`sm://<project>/<secret>/latest`と書きます。
+- プロジェクトを省略した場合、どのプロジェクトのシークレットを読むかはユーザーが決める必要があります。
+  このクレートは、プロジェクトの指定がない場合`SecretManagerItem::project`は`None`を返します。
 - `<project>`には、プロジェクトIDとプロジェクト番号のどちらも指定できます。
+
+  ```rust
+  //! プロジェクトを省略した場合の例
+  use resource_locator::SecretLocation;
+
+  // アプリケーションの設定などから得た既定のプロジェクト
+  let default_project = "my-project";
+
+  let location: SecretLocation = "sm://db-password".parse()?;
+  if let SecretLocation::SecretManager(item) = &location {
+      // 入力でプロジェクトを指定していない場合は、既定のプロジェクトを使う
+      let project = item.project().unwrap_or(default_project);
+      let name = format!(
+          "projects/{project}/secrets/{}/versions/{}",
+          item.secret(),
+          item.version(),
+      );
+      // nameを使ってSecret Managerからシークレットを読み込む
+  }
+  ```
 
 ### 共通の規則
 
-- 入力の前後の空白を取り除きます。また、バケット名、オブジェクトパス、ローカルファイルのパス、環境変数名および`sm://`の後ろを`/`で区切った各部分についても、前後の空白を取り除きます。
+- 入力の前後の空白を取り除きます。
+  また、バケット名、オブジェクトパス、ローカルファイルのパス、環境変数名および`sm://`の後ろを`/`で区切った各部分についても、前後の空白を取り除きます。
 - スキームは大文字と小文字を区別します（`GS://`は受け付けません）。
 
 ## 検証
